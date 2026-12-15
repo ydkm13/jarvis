@@ -1,0 +1,24 @@
+name: Build app
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Add default settings
+        run: |
+          example=$(find . -name config.example.json | head -n 1)
+          cp "$example" app/src/main/assets/config.json
+          sed -i 's|"bridgeUrl"[[:space:]]*:[[:space:]]*"[^"]*"|"bridgeUrl": ""|' app/src/main/assets/config.json
+      - name: Build
+        run: bash ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v6
+        with:
+          name: jarvis-app
+          path: app/build/outputs/apk/debug/app-debug.apk
